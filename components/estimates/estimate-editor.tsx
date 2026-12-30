@@ -102,7 +102,40 @@ function uuidOrNew(value: string): string {
 }
 
 export function EstimateEditor({ estimateId }: EstimateEditorProps) {
-  return estimateId ? <ExistingEstimateEditor key={estimateId} estimateId={estimateId} /> : <EstimateForm />;
+  return estimateId ? <ExistingEstimateEditor key={estimateId} estimateId={estimateId} /> : <NewEstimateEditor />;
+}
+
+function EstimateLoadError() {
+  return (
+    <section className="panel">
+      <h1>見積を読み込めませんでした</h1>
+      <p>通信に失敗した可能性があります。再読み込みしてください。</p>
+      <button className="button" type="button" onClick={() => window.location.reload()}>
+        再読み込み
+      </button>
+      <Link className="button secondary" href="/estimates">
+        見積一覧へ戻る
+      </Link>
+    </section>
+  );
+}
+
+function NewEstimateEditor() {
+  const { estimateLoadStatus } = useAppData();
+
+  if (estimateLoadStatus === "loading") {
+    return (
+      <section className="panel" role="status">
+        見積を読み込んでいます
+      </section>
+    );
+  }
+
+  if (estimateLoadStatus === "error") {
+    return <EstimateLoadError />;
+  }
+
+  return <EstimateForm />;
 }
 
 function ExistingEstimateEditor({ estimateId }: { estimateId: string }) {
@@ -128,9 +161,13 @@ function ExistingEstimateEditor({ estimateId }: { estimateId: string }) {
     );
   }
 
+  if (estimateLoadStatus === "error") {
+    return <EstimateLoadError />;
+  }
+
   return (
     <section className="panel">
-      <h1>{estimateLoadStatus === "error" ? "見積を読み込めませんでした" : "見積が見つかりません"}</h1>
+      <h1>見積が見つかりません</h1>
       <Link className="button secondary" href="/estimates">
         見積一覧へ戻る
       </Link>
