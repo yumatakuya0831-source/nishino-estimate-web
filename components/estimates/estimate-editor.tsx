@@ -38,10 +38,15 @@ function EditableNumberInput({
   className = "input",
 }: EditableNumberInputProps) {
   const [text, setText] = useState(String(value));
+  const [previousValue, setPreviousValue] = useState(value);
   const lastValueBeforeClear = useRef(value);
 
-  useEffect(() => {
+  if (value !== previousValue) {
+    setPreviousValue(value);
     setText(String(value));
+  }
+
+  useEffect(() => {
     lastValueBeforeClear.current = value;
   }, [value]);
 
